@@ -1,0 +1,5 @@
+{{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+    {{ form_widget(form) }}
+    <button type="submit" class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+    <a href="{{ path('app_materiel_index') }}" class="btn btn-secondary">Annuler</a>
+{{ form_end(form) }}

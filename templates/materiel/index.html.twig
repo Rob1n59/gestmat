@@ -3,7 +3,10 @@
 {% block title %}Catalogue - GestMat{% endblock %}
 
 {% block body %}
-    <h1>Catalogue du matériel</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Catalogue du matériel</h1>
+        <a href="{{ path('app_materiel_new') }}" class="btn btn-success">Ajouter un matériel</a>
+    </div>
 
     <form method="get" action="{{ path('app_materiel_index') }}" class="row g-2 my-3">
         <div class="col-auto">

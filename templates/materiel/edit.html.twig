@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ materiel.nom }} - GestMat{% endblock %}
+
+{% block body %}
+    <h1>Modifier {{ materiel.nom }}</h1>
+    {{ include('materiel/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
+{% endblock %}
