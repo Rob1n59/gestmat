@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ materiel.nom }} - GestMat{% endblock %}
+
+{% block body %}
+    <h1>{{ materiel.nom }}</h1>
+
+    <ul class="list-group my-3">
+        <li class="list-group-item"><strong>Référence :</strong> {{ materiel.reference }}</li>
+        <li class="list-group-item">
+            <strong>Catégorie :</strong>
+            <a href="{{ path('app_materiel_categorie', {id: materiel.categorie.id}) }}">
+                {{ materiel.categorie.nom }}
+            </a>
+        </li>
+        <li class="list-group-item">
+            <strong>Date d'achat :</strong>
+            {{ materiel.dateAchat ? materiel.dateAchat|date('d/m/Y') : 'Inconnue' }}
+        </li>
+        <li class="list-group-item">
+            <strong>Description :</strong>
+            {{ materiel.description ?: 'Aucune description.' }}
+        </li>
+    </ul>
+
+    <a href="{{ path('app_materiel_index') }}" class="btn btn-secondary">Retour au catalogue</a>
+{% endblock %}
