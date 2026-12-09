@@ -25,6 +25,9 @@
 
     <div class="d-flex gap-2">
         <a href="{{ path('app_materiel_index') }}" class="btn btn-secondary">Retour au catalogue</a>
+        {% if is_granted('ROLE_GESTIONNAIRE') and materiel.estDisponible %}
+        <a href="{{ path('app_pret_new', {id: materiel.id}) }}" class="btn btn-success">Prêter</a>
+        {% endif %}
         {% if is_granted('ROLE_GESTIONNAIRE') %}
         <a href="{{ path('app_materiel_edit', {id: materiel.id}) }}" class="btn btn-warning">Modifier</a>
 
@@ -34,4 +37,42 @@
         </form>
         {% endif %}
     </div>
+    {% if is_granted('ROLE_GESTIONNAIRE') %}
+    <h2 class="mt-4">Historique des prêts</h2>
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Emprunteur</th>
+                <th>Date de début</th>
+                <th>Retour prévu</th>
+                <th>Date de retour</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pret in materiel.prets %}
+                <tr>
+                    <td>{{ pret.emprunteur.email }}</td>
+                    <td>{{ pret.dateDebut|date('d/m/Y') }}</td>
+                    <td>{{ pret.dateRetourPrevue|date('d/m/Y') }}</td>
+                    <td>{{ pret.dateRetour ? pret.dateRetour|date('d/m/Y') : 'En cours' }}</td>
+                    <td>
+                        {% if pret.dateRetour is null %}
+                            <form method="post" action="{{ path('app_pret_retour', {id: pret.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ pret.id) }}">
+                                <button type="submit" class="btn btn-sm btn-primary">Enregistrer le retour</button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-secondary">Rendu</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">Aucun prêt pour ce matériel.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes prêts - GestMat{% endblock %}
+
+{% block body %}
+    <h1 class="mb-3">Mes prêts</h1>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Matériel</th>
+                <th>Date de début</th>
+                <th>Retour prévu</th>
+                <th>Date de retour</th>
+                <th>État</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pret in prets %}
+                <tr>
+                    <td>
+                        <a href="{{ path('app_materiel_show', {id: pret.materiel.id}) }}">
+                            {{ pret.materiel.nom }} ({{ pret.materiel.reference }})
+                        </a>
+                    </td>
+                    <td>{{ pret.dateDebut|date('d/m/Y') }}</td>
+                    <td>{{ pret.dateRetourPrevue|date('d/m/Y') }}</td>
+                    <td>{{ pret.dateRetour ? pret.dateRetour|date('d/m/Y') : '-' }}</td>
+                    <td>
+                        {% if pret.dateRetour %}
+                            <span class="badge bg-secondary">Rendu</span>
+                        {% elseif pret.dateRetourPrevue < date('today') %}
+                            <span class="badge bg-danger">En retard</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">En cours</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">Vous n'avez aucun prêt enregistré.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

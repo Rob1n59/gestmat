@@ -4,9 +4,10 @@ namespace App\DataFixtures;
 
 use App\Entity\Categorie;
 use App\Entity\Materiel;
+use App\Entity\Pret;
+use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
-use App\Entity\User;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
@@ -14,6 +15,7 @@ class AppFixtures extends Fixture
     public function __construct(
         private UserPasswordHasherInterface $passwordHasher
     ) {}
+
     public function load(ObjectManager $manager): void
     {
         // 1. Création des 4 catégories
@@ -46,6 +48,7 @@ class AppFixtures extends Fixture
             ['Adaptateur USB-C vers HDMI', 'MAT-0010', 'Adaptateur multiports HDMI + USB 3.0.', null, 'Accessoires'],
         ];
 
+        $materiels = [];
         foreach ($donneesMateriels as [$nom, $reference, $description, $dateAchat, $nomCat]) {
             $materiel = new Materiel();
             $materiel->setNom($nom);
@@ -57,8 +60,10 @@ class AppFixtures extends Fixture
             $materiel->setCategorie($categories[$nomCat]);
 
             $manager->persist($materiel);
+            $materiels[$reference] = $materiel;
         }
 
+        // 3. Création des 4 utilisateurs
         $comptes = [
             ['admin@gestmat.fr', ['ROLE_ADMIN']],
             ['gestion@gestmat.fr', ['ROLE_GESTIONNAIRE']],
@@ -66,13 +71,38 @@ class AppFixtures extends Fixture
             ['eleve2@gestmat.fr', []],
         ];
 
+        $users = [];
         foreach ($comptes as [$email, $roles]) {
             $user = new User();
             $user->setEmail($email);
             $user->setRoles($roles);
             $user->setPassword($this->passwordHasher->hashPassword($user, 'motdepasse'));
             $manager->persist($user);
+            $users[$email] = $user;
         }
+
+        // 4. Création des 3 prêts (1 rendu, 1 en cours, 1 en retard)
+        $pretRendu = new Pret();
+        $pretRendu->setMateriel($materiels['MAT-0001']);
+        $pretRendu->setEmprunteur($users['eleve@gestmat.fr']);
+        $pretRendu->setDateDebut(new \DateTimeImmutable('-20 days'));
+        $pretRendu->setDateRetourPrevue(new \DateTimeImmutable('-10 days'));
+        $pretRendu->setDateRetour(new \DateTimeImmutable('-12 days'));
+        $manager->persist($pretRendu);
+
+        $pretEnCours = new Pret();
+        $pretEnCours->setMateriel($materiels['MAT-0002']);
+        $pretEnCours->setEmprunteur($users['eleve@gestmat.fr']);
+        $pretEnCours->setDateDebut(new \DateTimeImmutable('-2 days'));
+        $pretEnCours->setDateRetourPrevue(new \DateTimeImmutable('+7 days'));
+        $manager->persist($pretEnCours);
+
+        $pretEnRetard = new Pret();
+        $pretEnRetard->setMateriel($materiels['MAT-0004']);
+        $pretEnRetard->setEmprunteur($users['eleve2@gestmat.fr']);
+        $pretEnRetard->setDateDebut(new \DateTimeImmutable('-15 days'));
+        $pretEnRetard->setDateRetourPrevue(new \DateTimeImmutable('-3 days'));
+        $manager->persist($pretEnRetard);
 
         $manager->flush();
     }
