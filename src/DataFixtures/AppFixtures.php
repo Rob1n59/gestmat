@@ -6,9 +6,14 @@ use App\Entity\Categorie;
 use App\Entity\Materiel;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\User;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(
+        private UserPasswordHasherInterface $passwordHasher
+    ) {}
     public function load(ObjectManager $manager): void
     {
         // 1. Création des 4 catégories
@@ -52,6 +57,21 @@ class AppFixtures extends Fixture
             $materiel->setCategorie($categories[$nomCat]);
 
             $manager->persist($materiel);
+        }
+
+        $comptes = [
+            ['admin@gestmat.fr', ['ROLE_ADMIN']],
+            ['gestion@gestmat.fr', ['ROLE_GESTIONNAIRE']],
+            ['eleve@gestmat.fr', []],
+            ['eleve2@gestmat.fr', []],
+        ];
+
+        foreach ($comptes as [$email, $roles]) {
+            $user = new User();
+            $user->setEmail($email);
+            $user->setRoles($roles);
+            $user->setPassword($this->passwordHasher->hashPassword($user, 'motdepasse'));
+            $manager->persist($user);
         }
 
         $manager->flush();
