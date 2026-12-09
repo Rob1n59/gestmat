@@ -57,6 +57,10 @@ final class PretController extends AbstractController
             }
         }
 
+        if ($request->getPayload()->getString('redirect', '') === 'index') {
+            return $this->redirectToRoute('app_pret_index');
+        }
+
         return $this->redirectToRoute('app_materiel_show', ['id' => $pret->getMateriel()->getId()]);
     }
 
@@ -71,6 +75,30 @@ final class PretController extends AbstractController
 
         return $this->render('pret/mes_prets.html.twig', [
             'prets' => $prets,
+        ]);
+    }
+
+    #[Route('/prets', name: 'app_pret_index', methods: ['GET'])]
+    #[IsGranted('ROLE_GESTIONNAIRE')]
+    public function index(Request $request, PretRepository $pretRepository): Response
+    {
+        $filtre = $request->query->get('filtre', 'actifs');
+        $tousLesPrets = $pretRepository->findBy([], ['dateRetour' => 'ASC', 'dateRetourPrevue' => 'ASC']);
+        $aujourdhui = new \DateTimeImmutable('today');
+
+        $prets = array_filter($tousLesPrets, function (Pret $pret) use ($filtre, $aujourdhui) {
+            if ($filtre === 'actifs') {
+                return $pret->getDateRetour() === null;
+            }
+            if ($filtre === 'retards') {
+                return $pret->getDateRetour() === null && $pret->getDateRetourPrevue() < $aujourdhui;
+            }
+            return true;
+        });
+
+        return $this->render('pret/index.html.twig', [
+            'prets' => $prets,
+            'filtre' => $filtre,
         ]);
     }
 }

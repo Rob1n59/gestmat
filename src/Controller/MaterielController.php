@@ -12,19 +12,27 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Repository\CategorieRepository;
 
 #[Route('/materiels')]
 final class MaterielController extends AbstractController
 {
-    #[Route('', name: 'app_materiel_index', methods: ['GET'])]
-    public function index(Request $request, MaterielRepository $materielRepository): Response
-    {
-        $q = $request->query->get('q', '');
-        $materiels = $materielRepository->findAvecCategorie($q);
+    #[Route('/materiels', name: 'app_materiel_index', methods: ['GET'])]
+    public function index(
+        Request $request,
+        MaterielRepository $materielRepository,
+        CategorieRepository $categorieRepository
+    ): Response {
+        $q = trim($request->query->get('q', ''));
+        $categorieId = $request->query->getInt('categorie');
+        $dispo = $request->query->getBoolean('dispo');
 
         return $this->render('materiel/index.html.twig', [
-            'materiels' => $materiels,
+            'materiels' => $materielRepository->findAvecCategorie($q, $categorieId, $dispo),
+            'categories' => $categorieRepository->findBy([], ['nom' => 'ASC']),
             'q' => $q,
+            'categorieId' => $categorieId,
+            'dispo' => $dispo,
         ]);
     }
     
@@ -83,6 +91,10 @@ final class MaterielController extends AbstractController
     #[IsGranted('ROLE_GESTIONNAIRE')]
     public function delete(Request $request, Materiel $materiel, EntityManagerInterface $em): Response
     {
+        if (!$materiel->estDisponible()) {
+            $this->addFlash('danger', 'Impossible de supprimer un matériel actuellement emprunté.');
+            return $this->redirectToRoute('app_materiel_show', ['id' => $materiel->getId()]);
+        }
         if ($this->isCsrfTokenValid('delete' . $materiel->getId(), $request->getPayload()->getString('_token'))) {
             $em->remove($materiel);
             $em->flush();

@@ -41,22 +41,36 @@ class MaterielRepository extends ServiceEntityRepository
 //        ;
 //    }
 /**
- * @return Materiel[]
- */
-public function findAvecCategorie(?string $recherche = null): array
-{
-    $qb = $this->createQueryBuilder('m')
-    ->innerJoin('m.categorie', 'c')
-    ->addSelect('c')
-    ->leftJoin('m.prets', 'p')
-    ->addSelect('p')
-    ->orderBy('m.nom', 'ASC');
+     * @return Materiel[]
+     */
+    public function findAvecCategorie(string $q = '', ?int $categorieId = null, bool $dispoUniquement = false): array
+    {
+        $qb = $this->createQueryBuilder('m')
+            ->innerJoin('m.categorie', 'c')
+            ->addSelect('c')
+            ->leftJoin('m.prets', 'p')
+            ->addSelect('p')
+            ->orderBy('m.nom', 'ASC');
 
-    if ($recherche !== null && trim($recherche) !== '') {
-        $qb->andWhere('m.nom LIKE :q')
-           ->setParameter('q', '%' . trim($recherche) . '%');
+        if ($q !== '') {
+            $qb->andWhere('m.nom LIKE :q OR m.reference LIKE :q')
+               ->setParameter('q', '%' . $q . '%');
+        }
+
+        if ($categorieId !== null && $categorieId > 0) {
+            $qb->andWhere('c.id = :categorieId')
+               ->setParameter('categorieId', $categorieId);
+        }
+
+        $materiels = $qb->getQuery()->getResult();
+
+        if ($dispoUniquement) {
+            $materiels = array_values(array_filter(
+                $materiels,
+                fn (Materiel $m) => $m->estDisponible()
+            ));
+        }
+
+        return $materiels;
     }
-
-    return $qb->getQuery()->getResult();
-}
 }

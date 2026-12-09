@@ -10,13 +10,29 @@
         {% endif %}
     </div>
 
-    <form method="get" action="{{ path('app_materiel_index') }}" class="row g-2 my-3">
-        <div class="col-auto">
-            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher par nom...">
+    <form method="get" action="{{ path('app_materiel_index') }}" class="row g-2 align-items-center my-3">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nom ou référence...">
+        </div>
+        <div class="col-md-3">
+            <select name="categorie" class="form-select">
+                <option value="">Toutes les catégories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {{ categorieId == cat.id ? 'selected' : '' }}>
+                        {{ cat.nom }}
+                    </option>
+                {% endfor %}
+            </select>
         </div>
         <div class="col-auto">
-            <button type="submit" class="btn btn-primary">Rechercher</button>
-            {% if q %}
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="dispo" value="1" id="filtreDispo" {{ dispo ? 'checked' : '' }}>
+                <label class="form-check-label" for="filtreDispo">Disponibles uniquement</label>
+            </div>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            {% if q or categorieId or dispo %}
                 <a href="{{ path('app_materiel_index') }}" class="btn btn-outline-secondary">Réinitialiser</a>
             {% endif %}
         </div>

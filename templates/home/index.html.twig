@@ -3,7 +3,56 @@
 {% block title %}Accueil - GestMat{% endblock %}
 
 {% block body %}
-    <h1>Prêt de matériel</h1>
-    <p class="lead">Le lycée dispose actuellement de <strong>{{ nbMateriels }}</strong> matériel(s) référencé(s).</p>
-    <a href="{{ path('app_materiel_index') }}" class="btn btn-primary">Voir le catalogue</a>
+    <div class="p-4 mb-4 bg-light rounded-3 border">
+        <h1 class="display-6 fw-bold">Bienvenue sur GestMat</h1>
+        <p class="lead mb-3">Application de gestion et de prêt du matériel informatique et audiovisuel du lycée.</p>
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_materiel_index') }}" class="btn btn-primary">Consulter le catalogue</a>
+            {% if app.user %}
+                <a href="{{ path('app_pret_mes_prets') }}" class="btn btn-outline-secondary">Voir mes prêts</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-outline-secondary">Se connecter</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% set colClass = is_granted('ROLE_GESTIONNAIRE') ? 'col-md-3' : 'col-md-6' %}
+
+    <div class="row g-3">
+        <div class="{{ colClass }}">
+            <div class="card text-center border-primary h-100">
+                <div class="card-body">
+                    <h2 class="display-6 text-primary fw-bold">{{ totalMateriels }}</h2>
+                    <p class="card-text text-muted mb-0">Équipements au parc</p>
+                </div>
+            </div>
+        </div>
+        <div class="{{ colClass }}">
+            <div class="card text-center border-success h-100">
+                <div class="card-body">
+                    <h2 class="display-6 text-success fw-bold">{{ disponibles }}</h2>
+                    <p class="card-text text-muted mb-0">Disponibles immédiatement</p>
+                </div>
+            </div>
+        </div>
+
+        {% if is_granted('ROLE_GESTIONNAIRE') %}
+            <div class="col-md-3">
+                <div class="card text-center border-warning h-100">
+                    <div class="card-body">
+                        <h2 class="display-6 text-warning fw-bold">{{ enCours }}</h2>
+                        <p class="card-text text-muted mb-0">Prêts en cours</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center border-danger h-100">
+                    <div class="card-body">
+                        <h2 class="display-6 text-danger fw-bold">{{ enRetard }}</h2>
+                        <p class="card-text text-muted mb-0">Prêts en retard</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
 {% endblock %}
